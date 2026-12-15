@@ -1,0 +1,136 @@
+/* Price */
+
+.summary-total {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.summary-total strong {
+  margin-left: auto;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary[aria-busy='true'] strong {
+  opacity: 0.5;
+}
+
+.summary-total svg {
+  transition: rotate 0.15s;
+}
+
+.summary-total[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+.summary-body {
+  display: grid;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.price-lines {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+}
+
+.price-lines li > span:last-child {
+  font-size: 12.5px;
+}
+
+.price-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.price-lines li > span:last-child {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.price-total {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.stepper {
+  display: flex;
+  border-radius: 999px;
+  background: var(--fill);
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+
+.stepper input[type='number'] {
+  width: 42px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+
+dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  border: 0;
+  border-radius: 28px;
+  background: #fffffff2;
+  box-shadow: 0 30px 80px -20px #00000080;
+  color: var(--text);
+  overflow-y: auto;
+}
+
+dialog[open] {
+  display: grid;
+  gap: 14px;
+}
+
+dialog::backdrop {
+  background: #13131659;
+  backdrop-filter: blur(10px);
+}
+
+dialog h2 {
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.file-list {
+  display: grid;
+  gap: 6px;
+}
+
+.file-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.file-list .link {
+  overflow-wrap: anywhere;
+}

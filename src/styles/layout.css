@@ -1,0 +1,363 @@
+/* Layout: the stage fills the window, everything else floats above it. */
+
+.app {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.ambient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      58vmax 46vmax at 8% 6%,
+      color-mix(in oklab, var(--glow-a) 38%, var(--stage)),
+      transparent 70%
+    ),
+    radial-gradient(
+      50vmax 44vmax at 98% 22%,
+      color-mix(in oklab, var(--glow-b) 28%, var(--stage)),
+      transparent 72%
+    ),
+    radial-gradient(
+      62vmax 40vmax at 62% 112%,
+      color-mix(in oklab, var(--glow-c) 30%, var(--stage)),
+      transparent 70%
+    ),
+    var(--stage);
+  transition:
+    --glow-a 1.3s ease-out,
+    --glow-b 1.3s ease-out,
+    --glow-c 1.3s ease-out,
+    --stage 1s ease-out,
+    --stage-center 1s ease-out;
+}
+
+/* Keeps the middle neutral, so colors are judged against a calm background. */
+.ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side at 52% 50%, var(--stage-center) 35%, transparent);
+}
+
+/* Products with lamps are shown at dusk, so their light is visible. */
+[data-lit][data-view='3d'] .ambient {
+  --stage: #14151d;
+  --stage-center: #1b1d28;
+}
+
+[data-lit][data-view='3d'] .glass {
+  background: linear-gradient(160deg, #ffffffe0, #ffffffc7 45%, #ffffffd6);
+}
+
+.workspace {
+  position: absolute;
+  inset: 0;
+}
+
+.header {
+  position: absolute;
+  inset: var(--gap) var(--gap) auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.header > * {
+  pointer-events: auto;
+}
+
+.header .glass,
+.camera-views,
+.toolbar,
+.zoom {
+  border-radius: 999px;
+}
+
+.header-view {
+  justify-self: start;
+}
+
+.header-title h1,
+.header-title select {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.header-title h1 {
+  padding: 11px 22px;
+}
+
+.header-title select {
+  border: 0;
+  background-color: transparent;
+  width: auto;
+  max-width: 100%;
+  height: 46px;
+  padding: 0 40px 0 22px;
+  border-radius: 999px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.header-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-close .icon-button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+
+.editor2d {
+  position: absolute;
+  inset: 0;
+}
+
+.editor2d-stage {
+  position: absolute;
+  inset: 68px calc(var(--side-width) + var(--gap) * 2) 70px 100px;
+  overflow: hidden;
+  touch-action: none;
+  transition: left 0.35s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+[data-panel='open'] .editor2d-stage {
+  left: calc(104px + var(--panel-width));
+}
+
+.preview {
+  position: absolute;
+  inset: 0;
+}
+
+[data-view='3d'] .preview {
+  animation: appear 0.5s ease-out;
+}
+
+[data-view='2d'] .preview {
+  inset: var(--top) var(--gap) auto auto;
+  width: var(--side-width);
+  height: var(--preview-height);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, #ffffffb3, #ffffff59);
+  box-shadow:
+    inset 0 0 0 1px #ffffffb3,
+    0 14px 34px -12px #00000038;
+  overflow: hidden;
+}
+
+[data-lit][data-view='3d'] .cart-button {
+  background: #fff;
+  color: var(--ink);
+}
+
+[data-lit][data-view='2d'] .preview {
+  background: linear-gradient(160deg, #232533, #14151d);
+}
+
+.preview-expand {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #ffffffd1;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.preview-loading,
+.preview-unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 24px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.rail,
+.panel,
+.summary,
+.camera-views,
+.toolbar,
+.zoom {
+  position: absolute;
+}
+
+.rail {
+  left: var(--gap);
+  top: var(--top);
+  width: 76px;
+  padding: 6px;
+  display: grid;
+  gap: 3px;
+}
+
+.rail button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 11px 2px 9px;
+  border-radius: 18px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.rail button:hover {
+  background: #ffffff66;
+}
+
+.rail button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.rail svg {
+  transition: translate 0.4s var(--spring);
+}
+
+.rail button:hover svg {
+  translate: 0 -2px;
+}
+
+.panel {
+  left: 100px;
+  top: var(--top);
+  width: var(--panel-width);
+  max-height: calc(100% - var(--top) - var(--gap));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: 0 40px;
+  animation: pop 0.4s var(--spring);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 12px 4px 18px;
+}
+
+.panel-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.panel-body {
+  display: grid;
+  gap: 15px;
+  padding: 8px 18px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #00000038 transparent;
+  animation: appear 0.3s ease-out;
+}
+
+.summary {
+  right: var(--gap);
+  top: calc(var(--top) + var(--preview-height) + 12px);
+  width: var(--side-width);
+  max-height: calc(100% - var(--top) - var(--preview-height) - var(--bottom) - 12px);
+  padding: 6px 20px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+[data-view='3d'] .summary {
+  top: auto;
+  bottom: var(--gap);
+  max-height: calc(100% - 160px);
+}
+
+.camera-views {
+  right: var(--gap);
+  top: var(--top);
+}
+
+.toolbar {
+  left: 50%;
+  bottom: var(--gap);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 4px;
+  white-space: nowrap;
+}
+
+.readout {
+  display: flex;
+  gap: 10px;
+  padding: 0 18px 0 14px;
+  border-left: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.readout .mono {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.toolbar-hint {
+  padding: 0 16px 0 8px;
+  font-size: 13px;
+}
+
+.zoom {
+  right: var(--gap);
+  bottom: var(--gap);
+  display: flex;
+  padding: 4px;
+}
+
+.zoom button {
+  min-width: 40px;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.zoom button:hover {
+  background: #ffffff80;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

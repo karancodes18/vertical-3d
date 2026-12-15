@@ -1,0 +1,41 @@
+{% comment %}
+  Shopify theme section. Copy to sections/product-configurator.liquid, add it to the
+  product template and fill in the two settings.
+{% endcomment %}
+{%- assign button_id = 'configurator-open-' | append: section.id -%}
+
+<div class="page-width">
+  <button type="button" class="button button--primary" id="{{ button_id }}">
+    {{ section.settings.button_label | escape }}
+  </button>
+</div>
+
+<script src="{{ section.settings.host | escape }}/embed.js" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const designer = ProductConfigurator.create({
+      product: {{ section.settings.product_id | json }},
+      variantId: {{ product.selected_or_first_available_variant.id | json }},
+      onAddToCart: ProductConfigurator.shopifyCart({ redirect: {{ routes.cart_url | json }} }),
+    })
+    document.getElementById({{ button_id | json }}).addEventListener('click', designer.open)
+  })
+</script>
+
+{% schema %}
+{
+  "name": "Product configurator",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "url", "id": "host", "label": "Configurator address" },
+    {
+      "type": "text",
+      "id": "product_id",
+      "label": "Configurator product id",
+      "default": "canopy-tent-10x10"
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Customize your tent" }
+  ],
+  "presets": [{ "name": "Product configurator" }]
+}
+{% endschema %}

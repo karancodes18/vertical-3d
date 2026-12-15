@@ -1,0 +1,134 @@
+@property --glow-a {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f1b241;
+}
+@property --glow-b {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f1b241;
+}
+@property --glow-c {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f1b241;
+}
+
+@property --stage {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ececf0;
+}
+@property --stage-center {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f3f3f6;
+}
+
+:root {
+  --ink: #131316;
+  --text: #303036;
+  --muted: #56565f;
+  --line: #1313161f;
+  --fill: #ffffff73;
+  --fill-strong: #ffffffb8;
+  --accent: #2563eb;
+  --radius: 24px;
+  --gap: 16px;
+  --top: 78px;
+  --bottom: 76px;
+  --panel-width: 300px;
+  --side-width: 280px;
+  --preview-height: 214px;
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+
+  color-scheme: light;
+  --mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
+  font:
+    14px/1.45 'Geist Variable',
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  background: #ececf0;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    scale 0.35s var(--spring);
+}
+
+button:active:enabled {
+  scale: 0.96;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* Geist Mono is for everything measured or counted: prices, sizes, codes. */
+.mono,
+.choice-price,
+.sizes button,
+.zoom button,
+.summary-total strong,
+.price-lines li > span:last-child,
+input[type='number'],
+.number-input > span {
+  font-family: var(--mono);
+}

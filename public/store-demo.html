@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Demo store: 10×10 canopy tent</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root {
+        color-scheme: light;
+        font: 16px/1.5 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        color: #27272a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        padding: 18px 24px;
+        border-bottom: 1px solid #e4e4e7;
+        font-weight: 700;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 48px;
+        max-width: 1080px;
+        margin: 40px auto;
+        padding: 0 24px;
+      }
+      #preview {
+        aspect-ratio: 4 / 3;
+        border-radius: 16px;
+        background: #f4f4f5 center / contain no-repeat;
+        display: grid;
+        place-items: center;
+        color: #71717a;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 32px;
+        line-height: 1.15;
+      }
+      #price {
+        font-size: 22px;
+        font-weight: 700;
+      }
+      button {
+        font: inherit;
+        font-weight: 700;
+        padding: 13px 24px;
+        border: 0;
+        border-radius: 999px;
+        background: #18181b;
+        color: #fff;
+        cursor: pointer;
+      }
+      .note {
+        color: #71717a;
+        font-size: 14px;
+      }
+      #cart {
+        grid-column: 1 / -1;
+        padding-top: 24px;
+        border-top: 1px solid #e4e4e7;
+      }
+      #cart li {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 10px 0;
+      }
+      #cart ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      #cart small {
+        display: block;
+        color: #71717a;
+        overflow-wrap: anywhere;
+      }
+      #cart a {
+        color: inherit;
+      }
+      @media (max-width: 760px) {
+        main {
+          grid-template-columns: 1fr;
+          gap: 24px;
+          margin: 24px auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span>Demo store</span>
+      <span id="cart-count">Cart (0)</span>
+    </header>
+    <main>
+      <div id="preview">Your design appears here</div>
+      <div>
+        <h1>10×10 Logo Canopy Tent</h1>
+        <p><span id="price">From $549.00</span></p>
+        <p>Full-color printed canopy with an aluminum frame. Add walls and your own artwork.</p>
+        <button type="button" id="customize">Customize your tent</button>
+        <p class="note">
+          This page plays the part of a Shopify product page. It loads the configurator in an iframe
+          and keeps the cart in memory.
+        </p>
+      </div>
+      <section id="cart" hidden>
+        <h2>Cart</h2>
+        <ul></ul>
+      </section>
+    </main>
+
+    <script src="/embed.js"></script>
+    <script>
+      const money = (cents, currency) =>
+        new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100)
+      const cart = []
+
+      function cartLine(title, detail, amount, currency) {
+        const item = document.createElement('li')
+        const text = document.createElement('span')
+        const small = document.createElement('small')
+        const price = document.createElement('span')
+        text.textContent = title
+        small.append(...detail)
+        price.textContent = money(amount, currency)
+        text.append(small)
+        item.append(text, price)
+        return item
+      }
+
+      function renderCart() {
+        const list = document.querySelector('#cart ul')
+        list.replaceChildren()
+        for (const { lines, files, quote } of cart) {
+          lines.forEach((line, index) => {
+            const detail = [
+              Object.entries(line.properties)
+                .filter(([name]) => !name.startsWith('_'))
+                .map(([name, value]) => `${name}: ${value}`)
+                .concat(`Quantity: ${line.quantity}`)
+                .join(', '),
+            ]
+            if (index === 0) {
+              for (const file of files) {
+                const link = document.createElement('a')
+                link.href = URL.createObjectURL(file.blob)
+                link.download = file.filename
+                link.textContent = file.filename
+                detail.push(document.createElement('br'), link)
+              }
+            }
+            const amount = line.unitAmount * line.quantity
+            list.append(cartLine(line.title, detail, amount, quote.currency))
+          })
+          if (quote.discount) {
+            list.append(
+              cartLine('Volume discount', ['Automatic discount'], -quote.discount, quote.currency),
+            )
+          }
+        }
+        document.querySelector('#cart').hidden = false
+        document.querySelector('#cart-count').textContent = `Cart (${cart.length})`
+      }
+
+      // A real Shopify store passes ProductConfigurator.shopifyCart({ redirect: '/cart' }).
+      const designer = ProductConfigurator.create({
+        product: 'canopy-tent-10x10',
+        onPrice: (quote) => {
+          document.querySelector('#price').textContent = money(quote.total, quote.currency)
+        },
+        onAddToCart: async (submission) => {
+          cart.push(submission)
+          renderCart()
+          const preview = submission.files.find((f) => f.property === 'Design preview')
+          if (!preview) return
+          const box = document.querySelector('#preview')
+          box.textContent = ''
+          box.style.backgroundImage = `url(${URL.createObjectURL(preview.blob)})`
+        },
+      })
+      document.querySelector('#customize').addEventListener('click', designer.open)
+    </script>
+  </body>
+</html>

@@ -1,0 +1,458 @@
+/* Controls */
+
+.segmented {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  padding: 4px;
+}
+
+.segmented::before {
+  content: '';
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / var(--count));
+  translate: calc(var(--index) * 100%) 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 0.5px #0000000f,
+    0 1px 2px #0000001f,
+    0 4px 12px -4px #0000003d;
+  transition: translate 0.45s var(--spring);
+}
+
+.segmented button {
+  position: relative;
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.segmented button[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.cart-button,
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.cart-button {
+  min-height: 46px;
+  border-radius: 999px;
+}
+
+.primary {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.cart-button:hover:enabled,
+.primary:hover:enabled {
+  background: #34343b;
+}
+
+.secondary,
+.button-pair button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px #ffffff8c;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.secondary:hover:enabled,
+.button-pair button:hover {
+  background: var(--fill-strong);
+}
+
+.button-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.button-pair button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+.icon-button:hover:enabled {
+  background: #ffffff80;
+}
+
+.text-button,
+.link {
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.text-button {
+  padding: 10px 16px;
+}
+
+.link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-align: left;
+}
+
+.danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: #fee2e2b3;
+  color: #a31515;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.layer-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label,
+legend {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+legend {
+  padding-bottom: 6px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.error {
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.warning {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 12.5px;
+}
+
+select,
+textarea,
+input[type='text'],
+input[type='number'] {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid #1313161a;
+  border-radius: 12px;
+  background-color: var(--fill-strong);
+  color: var(--ink);
+}
+
+select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23303036' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 5.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.choices {
+  border-radius: 14px;
+  background: #ffffff6b;
+  box-shadow: inset 0 0 0 1px #13131612;
+  overflow: hidden;
+}
+
+.choice {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.choice + .choice {
+  border-top: 1px solid #13131612;
+}
+
+.choice:hover {
+  background: #ffffff80;
+}
+
+.choice:has(:checked) {
+  background: #fff;
+}
+
+.choice:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
+.choice input {
+  flex: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border: 1.5px solid #13131659;
+  border-radius: 50%;
+  outline: none;
+  translate: 0 2px;
+  transition: border-width 0.25s var(--spring);
+}
+
+.choice input:checked {
+  border: 4.5px solid var(--ink);
+}
+
+.choice-label {
+  flex: 1;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.choice-price {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.sizes button {
+  display: grid;
+  grid-template-rows: 34px auto;
+  justify-items: center;
+  align-items: end;
+  gap: 8px;
+  padding: 10px 0 8px;
+  border-radius: 12px;
+  background: #ffffff6b;
+  box-shadow: inset 0 0 0 1px #13131612;
+  font-size: 12px;
+}
+
+.sizes button:hover {
+  background: var(--fill-strong);
+}
+
+.sizes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* Seen from above and to scale, with the ridges that meet at the peak. */
+.footprint {
+  aspect-ratio: 1;
+  border: 1.5px solid;
+  border-radius: 2px;
+  background:
+    linear-gradient(45deg, #0000 48%, currentColor 48% 52%, #0000 52%),
+    linear-gradient(-45deg, #0000 48%, currentColor 48% 52%, #0000 52%);
+}
+
+.dropzone {
+  display: grid;
+  gap: 8px;
+}
+
+.file-name {
+  color: var(--ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.color-field {
+  display: flex;
+  gap: 8px;
+}
+
+input[type='color'] {
+  flex: none;
+  width: 42px;
+  height: 38px;
+  padding: 3px;
+  border: 1px solid #ffffff8c;
+  border-radius: 12px;
+  background: var(--fill);
+  cursor: pointer;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 8px;
+}
+
+.swatches button {
+  display: grid;
+  gap: 6px;
+  border-radius: 12px;
+  font-size: 12px;
+  text-align: left;
+}
+
+.swatches button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.swatches button:hover .swatch {
+  scale: 1.04;
+}
+
+/* A piece of the fabric, with the light falling on it as in the 3D view. */
+.swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #0000001f;
+  color: #fff;
+  transition: scale 0.4s var(--spring);
+}
+
+.swatch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, #ffffff40, #ffffff00 40%, #00000014);
+}
+
+.swatches button[aria-pressed='true'] .swatch {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--ink);
+}
+
+.swatch svg {
+  filter: drop-shadow(0 0 1.5px #000);
+}
+
+.number-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.number-field {
+  display: grid;
+  gap: 4px;
+}
+
+.number-input {
+  position: relative;
+}
+
+.number-input > span {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.number-input input,
+.stepper input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.number-input input::-webkit-inner-spin-button,
+.stepper input::-webkit-inner-spin-button {
+  display: none;
+}
+
+.layer-list {
+  display: grid;
+  gap: 4px;
+}
+
+.layer-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ffffff4d;
+  text-align: left;
+}
+
+.layer-list button[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 3px 12px -4px #00000038;
+}
+
+.layer-list span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layer-list svg {
+  flex: none;
+}

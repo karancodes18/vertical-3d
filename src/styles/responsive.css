@@ -1,0 +1,181 @@
+/* Tablets and phones: tools at the bottom, panels as a sheet. */
+
+@media (max-width: 899px) {
+  :root {
+    --gap: 10px;
+    --top: 62px;
+    --rail-height: 62px;
+    --side-width: 144px;
+    --preview-height: 112px;
+    --radius: 20px;
+  }
+
+  .header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .header .segmented button {
+    padding: 9px 11px;
+  }
+
+  .header-title {
+    min-width: 0;
+  }
+
+  .header-title h1,
+  .header-title select {
+    width: 100%;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-title h1 {
+    padding: 13px 12px;
+  }
+
+  .header-title select {
+    padding: 0 30px 0 12px;
+  }
+
+  .cart-button {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+
+  .editor2d-stage,
+  [data-panel='open'] .editor2d-stage {
+    inset: calc(var(--top) + var(--preview-height) + 8px) 0
+      calc(var(--rail-height) + var(--gap) * 2 + 50px);
+  }
+
+  [data-panel='open'] .editor2d-stage {
+    bottom: 48%;
+  }
+
+  .rail {
+    inset: auto var(--gap) var(--gap);
+    width: auto;
+    height: var(--rail-height);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    z-index: 3;
+  }
+
+  .rail button {
+    padding: 6px 0 4px;
+    gap: 2px;
+    border-radius: 15px;
+  }
+
+  .panel {
+    inset: auto var(--gap) calc(var(--rail-height) + var(--gap) + 6px);
+    width: auto;
+    max-height: calc(48% - var(--rail-height) - var(--gap) * 2);
+    transform-origin: 50% 100%;
+    z-index: 2;
+  }
+
+  .panel-header {
+    padding: 6px 8px 0 18px;
+  }
+
+  .panel-body {
+    padding: 8px 18px 18px;
+  }
+
+  .summary,
+  [data-view='3d'] .summary {
+    inset: var(--top) auto auto var(--gap);
+    width: calc(100% - var(--side-width) - var(--gap) * 2 - 8px);
+    max-height: 46%;
+    padding: 2px 16px;
+    z-index: 1;
+  }
+
+  [data-view='3d'] .summary {
+    top: calc(var(--top) + 54px);
+    width: 220px;
+  }
+
+  .camera-views {
+    left: var(--gap);
+  }
+
+  .camera-views .segmented {
+    display: grid;
+  }
+
+  .camera-views button {
+    padding: 9px 2px;
+  }
+
+  /* The preview is too small for a label on top of it: all of it is the button. */
+  .preview-expand {
+    inset: 0;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 9px;
+    border-radius: inherit;
+    background: none;
+  }
+
+  .preview-expand span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .toolbar {
+    bottom: calc(var(--rail-height) + var(--gap) + 6px);
+  }
+
+  .toolbar-hint {
+    font-size: 12px;
+  }
+
+  .readout {
+    display: none;
+  }
+
+  .text-button {
+    padding: 10px;
+  }
+
+  /* Pinch and wheel still work. The open panel needs the space. */
+  .zoom,
+  [data-panel='open'] .toolbar {
+    display: none;
+  }
+
+  /* Prevents iOS from zooming into the page on focus. */
+  select,
+  textarea,
+  input[type='text'],
+  input[type='number'] {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 479px) {
+  /* Inside a store, the page around it already shows the name. */
+  .header-title:has(h1) {
+    display: none;
+  }
+
+  .header:has(h1) {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

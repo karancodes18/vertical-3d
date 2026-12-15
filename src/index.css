@@ -1,0 +1,7 @@
+/* The order matters: responsive.css overrides the rest. */
+@import './styles/base.css';
+@import './styles/glass.css';
+@import './styles/layout.css';
+@import './styles/controls.css';
+@import './styles/price.css';
+@import './styles/responsive.css';
