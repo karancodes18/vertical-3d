@@ -95,6 +95,19 @@ glows. Lamps write to their own shader variable (`glow.ts`) and bloom reads only
 logos stay sharp. PDF previews are always drawn in daylight, to show the printed colors. Without
 WebGPU there is no halo, but the light itself is the same.
 
+**A steady frame rate.** 3D frames cost about half of what they did before these rules:
+
+- Shadow maps are drawn again only when the shape changes, and the noise of the color change is only
+  computed while a change runs.
+- Ambient occlusion is prepared at half resolution, and no more than 6 million pixels are drawn,
+  however large the window is.
+- Glass panels stop refracting while the 3D scene moves. Chromium needs longer for that filter than
+  the GPU needs for the whole scene.
+
+**Memory stays level.** three.js keeps references to removed lights, materials and render passes. So
+one renderer, sun, floor and lamp serve all products, and the day and evening pipelines are built
+once (`pipeline.ts`). All textures are WebP, at the smallest size that looks the same.
+
 **Glass degrades on its own.** Refraction needs an SVG filter on the backdrop, which only Chromium
 supports. Other browsers show a frosted blur, and the "reduce transparency" and "reduce motion"
 system settings are respected.

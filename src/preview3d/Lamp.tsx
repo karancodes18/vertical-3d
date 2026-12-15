@@ -1,54 +1,43 @@
-import { useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
-import type { PointLight } from 'three'
+import { PointLight } from 'three'
 import { color, Fn } from 'three/tsl'
 import { MeshStandardNodeMaterial } from 'three/webgpu'
-import { useEditor } from '../runtimeContext'
 import { glow } from './glow'
+import { once } from './once'
+
+// three.js keeps references to lights and materials that were removed, so both are
+// made once and used again each time the lamps are switched on.
 
 const WARM_WHITE = '#ffc773'
 
+const lampMaterial = once(() => {
+  const material = new MeshStandardNodeMaterial({ color: '#fff3d6' })
+  material.emissiveNode = Fn(() => {
+    glow.assign(color(WARM_WHITE))
+    return color('#ffdfa6').mul(1.5)
+  })()
+  return material
+})
+
+const lampLight = once(() => {
+  // Intensity is for inches.
+  const light = new PointLight(WARM_WHITE, 16000)
+  const { shadow } = light
+  light.castShadow = true
+  shadow.mapSize.set(512, 512)
+  shadow.radius = 6
+  shadow.bias = -0.002
+  shadow.normalBias = 0.6
+  shadow.camera.near = 4
+  shadow.camera.far = 500
+  return light
+})
+
 /** Material of a part that gives light. */
 export function LampMaterial() {
-  const material = useMemo(() => {
-    const result = new MeshStandardNodeMaterial({ color: '#fff3d6' })
-    result.emissiveNode = Fn(() => {
-      glow.assign(color(WARM_WHITE))
-      return color('#ffdfa6').mul(1.5)
-    })()
-    return result
-  }, [])
-  useEffect(() => () => material.dispose(), [material])
-  return <primitive object={material} attach="material" />
+  return <primitive object={lampMaterial()} attach="material" />
 }
 
-/** The light such a part throws on its surroundings. Intensity is for inches. */
+/** The light such a part throws on its surroundings. One per product. */
 export function LampLight({ position }: { position: [number, number, number] }) {
-  const light = useRef<PointLight>(null)
-  const options = useEditor((s) => s.doc.options)
-  const invalidate = useThree((s) => s.invalidate)
-
-  // Six more views of the scene are needed for its shadows. Only options change them.
-  useEffect(() => {
-    if (!light.current) return
-    light.current.shadow.autoUpdate = false
-    light.current.shadow.needsUpdate = true
-    invalidate()
-  }, [options, invalidate])
-
-  return (
-    <pointLight
-      ref={light}
-      position={position}
-      color={WARM_WHITE}
-      intensity={16000}
-      castShadow
-      shadow-mapSize={[512, 512]}
-      shadow-radius={6}
-      shadow-bias={-0.002}
-      shadow-normalBias={0.6}
-      shadow-camera-near={4}
-      shadow-camera-far={500}
-    />
-  )
+  return <primitive object={lampLight()} position={position} />
 }

@@ -1,15 +1,17 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
-import { MathUtils, NeutralToneMapping, type PerspectiveCamera } from 'three'
-import { bloom } from 'three/addons/tsl/display/BloomNode.js'
-import { ao } from 'three/addons/tsl/display/GTAONode.js'
-import { builtinAOContext, max, mrt, normalView, output, pass, screenUV, vec4 } from 'three/tsl'
-import { RenderPipeline, type WebGPURenderer } from 'three/webgpu'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import {
+  MathUtils,
+  NeutralToneMapping,
+  type DirectionalLight,
+  type PerspectiveCamera,
+} from 'three'
+import type { WebGPURenderer } from 'three/webgpu'
 import { matches, type ProductDefinition } from '../domain/product'
 import { useEditor } from '../runtimeContext'
 import { evening, setEvening, SUN } from './evening'
 import { Floor } from './Floor'
-import { glow } from './glow'
+import { createPipeline } from './pipeline'
 import { studioEnvironment } from './textures'
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -21,23 +23,36 @@ export function Studio({ product }: { product: ProductDefinition }) {
   return (
     <>
       <Look lit={lit} />
-      <directionalLight
-        name={SUN}
-        castShadow
-        position={[size * 1.1, size * 2.4, size * 1.5]}
-        shadow-mapSize={[2048, 2048]}
-        shadow-radius={5}
-        shadow-normalBias={size * 0.004}
-        shadow-bias={-0.0004}
-        shadow-camera-left={-size}
-        shadow-camera-right={size}
-        shadow-camera-top={size * 1.1}
-        shadow-camera-bottom={-size}
-        shadow-camera-near={size}
-        shadow-camera-far={size * 5}
-      />
+      <Sun size={size} />
       <Floor radius={size * 2.1} />
     </>
+  )
+}
+
+/**
+ * Stays when the product changes and only adapts to its size: three.js keeps
+ * references to lights that were removed, so a new one each time would add up.
+ */
+function Sun({ size }: { size: number }) {
+  const light = useRef<DirectionalLight>(null)
+  useLayoutEffect(() => light.current?.shadow.camera.updateProjectionMatrix(), [size])
+  return (
+    <directionalLight
+      ref={light}
+      name={SUN}
+      castShadow
+      position={[size * 1.1, size * 2.4, size * 1.5]}
+      shadow-mapSize={[2048, 2048]}
+      shadow-radius={5}
+      shadow-normalBias={size * 0.004}
+      shadow-bias={-0.0004}
+      shadow-camera-left={-size}
+      shadow-camera-right={size}
+      shadow-camera-top={size * 1.1}
+      shadow-camera-bottom={-size}
+      shadow-camera-near={size}
+      shadow-camera-far={size * 5}
+    />
   )
 }
 
@@ -58,30 +73,11 @@ function Look({ lit }: { lit: boolean }) {
     state.invalidate()
   }, [get])
 
-  const pipeline = useMemo(() => {
-    // On WebGL 2 the effect is too expensive for the devices that need the fallback.
-    if (!('isWebGPUBackend' in gl.backend)) return null
-    const prePass = pass(scene, camera)
-    prePass.setMRT(mrt({ output: normalView }))
-    const occlusion = ao(prePass.getTextureNode('depth'), prePass.getTextureNode(), camera)
-    occlusion.radius.value = 14
-    occlusion.thickness.value = 6
-    occlusion.resolutionScale = 0.5
-    const scenePass = pass(scene, camera, { samples: 4 })
-    // Darkens indirect light only, so the print itself does not get dirty.
-    scenePass.contextNode = builtinAOContext(occlusion.getTextureNode().sample(screenUV).r)
-    if (!lit) return new RenderPipeline(gl, scenePass)
-
-    scenePass.setMRT(mrt({ output, glow: vec4(glow, 1) }))
-    const picture = scenePass.getTextureNode('output')
-    const bloomPass = bloom(scenePass.getTextureNode('glow'), 1.1, 0.5)
-    // A blur needs no detail, and this is drawn on every frame.
-    bloomPass.setResolutionScale(0.3)
-    const halo = bloomPass.rgb.mul(evening)
-    // The canvas is transparent: the halo also has to cover the page behind it.
-    const cover = max(halo.r, max(halo.g, halo.b)).saturate().pow(1 / 2.2)
-    return new RenderPipeline(gl, vec4(picture.rgb.add(halo), max(picture.a, cover)))
-  }, [gl, scene, camera, lit])
+  const pipeline = useMemo(
+    // On WebGL 2 the effects are too expensive for the devices that need the fallback.
+    () => ('isWebGPUBackend' in gl.backend ? createPipeline(gl, scene, camera) : null),
+    [gl, scene, camera],
+  )
   useEffect(() => () => pipeline?.dispose(), [pipeline])
 
   // Night falls, or the sun comes back. The first frame is not animated.
@@ -101,7 +97,7 @@ function Look({ lit }: { lit: boolean }) {
 
   // Priority 1 takes over rendering from React Three Fiber.
   useFrame((state) => {
-    if (pipeline) pipeline.render()
+    if (pipeline) pipeline.render(lit)
     else state.gl.render(state.scene, state.camera)
   }, 1)
   return null

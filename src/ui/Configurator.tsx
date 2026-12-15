@@ -64,10 +64,11 @@ function Workspace({ onSwitchProduct }: Pick<Props, 'onSwitchProduct'>) {
       <main className="workspace">
         {view === '2d' && (
           <Suspense fallback={null}>
-            <Editor2D />
+            <Editor2D key={`editor-${product.id}`} />
           </Suspense>
         )}
-        {/* One 3D canvas for both views: it only changes size, so it never reloads. */}
+        {/* One 3D canvas for both views and all products, so the renderer never restarts.
+            Everything else starts fresh with another product. */}
         <section className="preview" aria-label="3D preview" data-testid="preview-3d">
           <Suspense fallback={<p className="preview-loading">Loading 3D preview</p>}>
             <Preview3D
@@ -83,7 +84,7 @@ function Workspace({ onSwitchProduct }: Pick<Props, 'onSwitchProduct'>) {
           )}
         </section>
         <ToolRail />
-        <ToolPanel onSwitchProduct={onSwitchProduct} />
+        <ToolPanel key={`tools-${product.id}`} onSwitchProduct={onSwitchProduct} />
         {view === '3d' && (
           <Glass className="camera-views">
             <Segmented
@@ -94,9 +95,9 @@ function Workspace({ onSwitchProduct }: Pick<Props, 'onSwitchProduct'>) {
             />
           </Glass>
         )}
-        <PriceSummary />
+        <PriceSummary key={`price-${product.id}`} />
       </main>
-      <Header onSwitchProduct={onSwitchProduct} />
+      <Header key={product.id} onSwitchProduct={onSwitchProduct} />
       <Toolbar />
     </div>
   )

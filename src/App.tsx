@@ -40,7 +40,6 @@ export function App({ initialProduct, variantId, lockProduct, services }: Props)
 
   return (
     <Configurator
-      key={product.id}
       runtime={runtime}
       onSwitchProduct={lockProduct ? undefined : switchProduct}
     />

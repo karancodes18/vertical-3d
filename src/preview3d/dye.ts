@@ -2,6 +2,8 @@ import { CanvasTexture, SRGBColorSpace } from 'three'
 import {
   color,
   float,
+  Fn,
+  If,
   length,
   mix,
   mx_fractal_noise_float,
@@ -71,13 +73,20 @@ export class Dye {
   nodes(current: Node<'vec4'>, top: number, reach: number) {
     // Everything is in world space, so the front crosses the seams of all panels.
     const distance = length(positionWorld.sub(vec3(0, top, 0))).div(reach)
-    const fibres = mx_fractal_noise_float(positionWorld.mul(vec3(0.09, 0.035, 0.09)), 4).mul(0.085)
-    const bleed = mx_fractal_noise_float(positionWorld.mul(0.45), 2).mul(0.018)
     // Runs from before the first point to behind the last, at a nearly even speed:
     // the roof is closest to the top, and most of the design is there.
     const eased = this.progress.oneMinus().pow(1.25).oneMinus()
     const front = eased.mul(1.4).sub(0.15)
-    const ahead = distance.add(fibres).add(bleed).sub(front)
+    // The noise is the most expensive part of the fabric, so it is skipped when idle.
+    const ahead = Fn(() => {
+      const result = float(-1).toVar()
+      If(this.progress.lessThan(1), () => {
+        const fibres = mx_fractal_noise_float(positionWorld.mul(vec3(0.09, 0.035, 0.09)), 3)
+        const bleed = mx_fractal_noise_float(positionWorld.mul(0.45), 2)
+        result.assign(distance.add(fibres.mul(0.085)).add(bleed.mul(0.018)).sub(front))
+      })
+      return result
+    })().toVar()
 
     // A finished transition is complete everywhere, whatever the shape of the product.
     const running = step(this.progress, 0.999).mul(dyeVisible)

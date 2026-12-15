@@ -11,7 +11,8 @@ import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import sharp from 'sharp'
 
-const SIZE = 2048
+// Twice this is not visible, not even at the closest zoom, but takes four times the memory.
+const SIZE = 1024
 const OUT = 'src/preview3d/fabric'
 const folder = process.argv[2]
 if (!folder) throw new Error('Usage: npm run fabric -- <folder with the Terlenka JPGs>')

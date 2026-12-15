@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type HTMLAttributes } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes } from 'react'
 import { createDisplacementMap } from './displacementMap'
 
 /** Only Chromium can use an SVG filter on the backdrop. Others get the blur from CSS. */
@@ -42,7 +42,7 @@ export function Glass({ as: Tag = 'div', className = '', style, children, ...res
     <Tag
       ref={element as never}
       className={`glass ${className}`}
-      style={map ? { ...style, backdropFilter: `url(#${id})` } : style}
+      style={map ? ({ ...style, '--refraction': `url(#${id})` } as CSSProperties) : style}
       {...rest}
     >
       {map && (

@@ -1,18 +1,23 @@
 import { OrbitControls } from '@react-three/drei'
-import { Canvas, useThree } from '@react-three/fiber'
-import { Component, Suspense, useEffect, useRef, type ComponentRef, type ReactNode } from 'react'
-import { Vector3, type PerspectiveCamera } from 'three'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Component, Suspense, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react'
+import { Vector3, type DirectionalLight, type PerspectiveCamera } from 'three'
 import { WebGPURenderer } from 'three/webgpu'
 import type { ProductDefinition } from '../domain/product'
 import { productScenes } from '../products/scenes'
 import type { CameraView } from '../runtime'
-import { useActiveSections, useRuntime } from '../runtimeContext'
+import { useActiveSections, useEditor, useRuntime } from '../runtimeContext'
 import { dyeVisible } from './dye'
 import { evening, setEvening } from './evening'
 import { Studio } from './Studio'
 import { SurfaceSection } from './SurfaceSection'
 
 const FOV = 32
+/** About a full-screen window on a Retina laptop. Larger ones are drawn slightly softer. */
+const MAX_PIXELS = 6_000_000
+
+const pixelRatio = (width: number, height: number) =>
+  Math.min(2, Math.max(1, window.devicePixelRatio), Math.sqrt(MAX_PIXELS / (width * height)))
 
 const DIRECTIONS: Record<CameraView, [number, number, number]> = {
   orbit: [0.62, 0.36, 1],
@@ -73,19 +78,22 @@ interface Props {
 
 export default function Preview3D(props: Props) {
   const { product } = useRuntime()
+  const [dpr, setDpr] = useState(() => pixelRatio(window.innerWidth, window.innerHeight))
   return (
     <RendererBoundary>
       <Canvas
         gl={createRenderer as never}
         shadows="percentage"
         frameloop="demand"
-        dpr={[1, 2]}
+        dpr={dpr}
         camera={{ fov: FOV, near: 2, far: 2500, position: [0, 100, 600] }}
       >
         <Studio product={product} />
         <Suspense fallback={null}>
-          <Product />
+          <Product key={product.id} />
         </Suspense>
+        <PixelBudget onChange={setDpr} />
+        <Motion />
         <Controls {...props} />
       </Canvas>
     </RendererBoundary>
@@ -102,8 +110,53 @@ function Product() {
         <SurfaceSection key={section.id} section={section} />
       ))}
       <Capture />
+      <Shadows />
     </>
   )
+}
+
+/** Keeps the cost of a frame the same, however large the window is. */
+function PixelBudget({ onChange }: { onChange: (dpr: number) => void }) {
+  const { width, height } = useThree((s) => s.size)
+  useEffect(() => {
+    if (width && height) onChange(pixelRatio(width, height))
+  }, [width, height, onChange])
+  return null
+}
+
+/**
+ * Draws shadow maps only when the shape of the product changes, not on every frame.
+ * Mounted only when the model is loaded.
+ */
+function Shadows() {
+  const get = useThree((s) => s.get)
+  const options = useEditor((s) => s.doc.options)
+  useEffect(() => {
+    const { scene, invalidate } = get()
+    scene.traverse((object) => {
+      const { shadow } = object as DirectionalLight
+      if (!shadow) return
+      shadow.autoUpdate = false
+      shadow.needsUpdate = true
+    })
+    invalidate()
+  }, [get, options])
+  return null
+}
+
+/**
+ * Marks the page while 3D frames are drawn. The glass panels then stop bending what
+ * is behind them (glass.css), which takes more time than the 3D scene itself.
+ */
+function Motion() {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useFrame(() => {
+    const { dataset } = document.documentElement
+    if (!('moving' in dataset)) dataset.moving = ''
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => delete dataset.moving, 250)
+  })
+  return null
 }
 
 /** Lets the PDF export render fixed views. Mounted only when the model is loaded. */

@@ -8,12 +8,7 @@ import {
   RepeatWrapping,
   RGBAFormat,
 } from 'three'
-
-/** Generated once and shared by all materials, so nothing has to be downloaded. */
-function once<T>(create: () => T): () => T {
-  let value: T | undefined
-  return () => (value ??= create())
-}
+import { once } from './once'
 
 const smooth = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)))
@@ -153,5 +148,34 @@ export const creasesTexture = once(() => {
     const dy = ((at(x, y + 1) - at(x, y - 1)) * size) / 2
     const length = Math.hypot(dx, dy, 1)
     return [0.5 - dx / length / 2, 0.5 - dy / length / 2, 0.5 + 1 / length / 2]
+  })
+})
+
+/** Cloudy noise around 0.5 that repeats without seams. Much cheaper than computing it per pixel. */
+export const noiseTexture = once(() => {
+  const size = 256
+  let seed = 11
+  const random = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+  const octaves = [6, 12, 24, 48].map((cells, i) => ({
+    cells,
+    strength: 0.5 ** i,
+    values: Float32Array.from({ length: cells * cells }, () => random() - 0.5),
+  }))
+  return tile(size, (u, v) => {
+    let sum = 0
+    for (const { cells, strength, values } of octaves) {
+      const [x, y] = [u * cells, v * cells]
+      const [i, j] = [Math.floor(x), Math.floor(y)]
+      const [a, b] = [smooth(0, 1, x - i), smooth(0, 1, y - j)]
+      const at = (p: number, q: number) => values[((j + q) % cells) * cells + ((i + p) % cells)]
+      const top = at(0, 0) * (1 - a) + at(1, 0) * a
+      const bottom = at(0, 1) * (1 - a) + at(1, 1) * a
+      sum += (top * (1 - b) + bottom * b) * strength
+    }
+    const value = Math.min(1, Math.max(0, 0.5 + sum))
+    return [value, value, value]
   })
 })

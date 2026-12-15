@@ -317,7 +317,6 @@ for (const { source, output, width, raise = 0, smooth = 1 } of MODELS) {
           UPRIGHT[side]((u - uvBox.min[0]) / uvSize[0], (v - uvBox.min[1]) / uvSize[1]),
         ),
       )
-      .setAttribute('TEXCOORD_1', copy(uv))
     group.addChild(
       document.createNode(id).setMesh(document.createMesh(id).addPrimitive(primitive)),
     )
@@ -335,7 +334,8 @@ for (const { source, output, width, raise = 0, smooth = 1 } of MODELS) {
   const fabricMaterial = printed.getMaterial()
   fabricMaterial.setBaseColorTexture(null).setMetallicRoughnessTexture(null)
   fabricMaterial.setMetallicFactor(0).setRoughnessFactor(0.85)
-  fabricMaterial.getNormalTextureInfo().setTexCoord(1)
+  // The baked normal maps are blank: the weave and folds come from the app.
+  for (const material of document.getRoot().listMaterials()) material.setNormalTexture(null)
 
   await document.transform(
     // The section UVs are only used at runtime, so prune would consider them unused.
@@ -352,7 +352,7 @@ for (const { source, output, width, raise = 0, smooth = 1 } of MODELS) {
             error: 0.0006,
           })
     },
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 80 }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [512, 512], quality: 85 }),
     // 16 bits: the gaps between fabric layers are a few millimetres.
     meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16 }),
   )
